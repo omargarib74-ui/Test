@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فهم المسموع | أ/ عمر غريب</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--p:#2563eb;--s:#0ea5e9;--ok:#10b981;--bad:#ef4444;--dark:#172033;--mut:#64748b;--bg:#f4f8ff;--bd:#e2e8f0}
+*{box-sizing:border-box;font-family:Cairo,sans-serif}body{margin:0;background:var(--bg);color:var(--dark);min-height:100vh}
+header{background:linear-gradient(135deg,var(--p),var(--s));color:#fff;text-align:center;padding:25px 15px;box-shadow:0 5px 18px #2563eb33}
+header h1{margin:0;font-size:28px;font-weight:900}header p{margin:4px 0}.badge{display:inline-block;background:#ffffff22;padding:5px 18px;border-radius:30px;margin-top:6px}
+main{max-width:900px;margin:28px auto;padding:0 14px}.screen{display:none}.active{display:block;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:#fff;border:1px solid var(--bd);border-radius:18px;padding:28px;box-shadow:0 12px 35px #2563eb12;margin-bottom:22px}
+.hero{text-align:center;padding:30px 10px}.hero i{font-size:62px;color:var(--p);margin-bottom:12px}.hero h2{margin:5px 0;font-size:25px}.hero p{color:var(--mut);font-size:17px}
+.note{padding:14px;border-right:5px solid var(--p);background:#eff6ff;border-radius:10px;font-weight:600;margin:20px 0}
+.btn{border:0;border-radius:40px;padding:12px 25px;background:var(--p);color:white;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px #2563eb44}.btn:hover{transform:translateY(-2px);filter:brightness(.95)}.secondary{background:#64748b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}.passage{border:2px solid var(--bd);border-radius:14px;padding:20px;cursor:pointer;transition:.25s}.passage:hover{border-color:var(--p);transform:translateY(-3px);box-shadow:0 8px 20px #2563eb18}.passage h3{color:var(--p);margin-top:0}.passage p{color:var(--mut)}
+.center{text-align:center}.wave{height:55px;display:flex;align-items:center;justify-content:center;gap:5px;margin:12px}.bar{width:7px;height:10px;background:#cbd5e1;border-radius:5px}.playing .bar{background:var(--p);animation:w 0.7s infinite alternate}.bar:nth-child(2){animation-delay:.1s}.bar:nth-child(3){animation-delay:.2s}.bar:nth-child(4){animation-delay:.3s}.bar:nth-child(5){animation-delay:.2s}.bar:nth-child(6){animation-delay:.1s}@keyframes w{to{height:48px}}
+.controls{display:flex;justify-content:center;gap:15px}.round{width:58px;height:58px;border-radius:50%;border:0;background:var(--p);color:#fff;font-size:20px;cursor:pointer}.timer{color:var(--mut);font-weight:700;margin:10px}.locked{background:#fff7ed;border:1px solid #f59e0b;color:#92400e;padding:13px;border-radius:10px;font-weight:700;margin-top:18px}
+.qhead{display:flex;justify-content:space-between;border-bottom:2px solid var(--bd);padding-bottom:12px;margin-bottom:18px}.progress{height:8px;background:var(--bd);border-radius:10px;overflow:hidden}.fill{height:100%;background:var(--p);transition:.3s}.question h3{font-size:20px}.options{display:grid;gap:10px}.opt{padding:14px;border:2px solid var(--bd);border-radius:11px;cursor:pointer;background:#f8fafc;font-weight:600}.opt:hover{border-color:var(--s)}.opt.sel{border-color:var(--p);background:#eff6ff;color:#1d4ed8}.opt input{accent-color:var(--p);margin-left:8px}.answer{width:100%;padding:13px;border:2px solid var(--bd);border-radius:10px;font-size:16px;outline:0}.answer:focus{border-color:var(--p)}.nav{display:flex;justify-content:space-between;margin-top:22px;padding-top:18px;border-top:1px solid var(--bd)}
+.score{width:135px;height:135px;border-radius:50%;background:linear-gradient(135deg,var(--p),var(--s));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:15px auto;font-weight:900}.score b{font-size:35px}.eval{display:inline-block;background:#dbeafe;color:#1d4ed8;padding:7px 20px;border-radius:30px;font-weight:800}.review{margin-top:25px}.item{padding:15px;border-radius:11px;margin:10px 0;border-right:5px solid var(--bad);background:#fef2f2}.item.ok{border-right-color:var(--ok);background:#f0fdf4}.small{color:var(--mut);font-size:14px}footer{text-align:center;background:var(--dark);color:#fff;padding:18px;margin-top:35px}
+@media(max-width:600px){.card{padding:18px}header h1{font-size:23px}.qhead{gap:10px;flex-direction:column}.nav .btn{padding:10px 16px}}
+</style>
+</head>
+<body>
+<header><h1>🎧 فهم المسموع</h1><p>اللغة العربية – الصف الأول الإعدادي</p><span class="badge">أ/ عمر غريب – Mr. Omar Gharib</span></header>
+<main>
+<section id="landing" class="card screen active">
+<div class="card" style="background:#f8fafc;margin-bottom:20px">
+<h3 style="margin-top:0">بيانات الطالب</h3>
+<label for="studentName" style="font-weight:700;display:block;margin-bottom:8px">اسم الطالب</label>
+<input id="studentName" class="answer" placeholder="اكتب اسمك بالكامل" autocomplete="name" />
+</div>
+<div class="hero"><i class="fa-solid fa-headphones-simple"></i><h2>اختبار فهم المسموع التفاعلي</h2><p>درس: «ميدالية زويل تكشف أسرار الطبيعة»</p>
+<div class="note">استمع جيدًا إلى النص، ثم أجب عن الأسئلة التي ستظهر بعد انتهاء الاستماع.</div>
+<button class="btn" onclick="begin()">بدء اختبار الاستماع <i class="fa-solid fa-arrow-left"></i></button></div>
+</section>
+<section id="selection" class="card screen">
+<div class="center"><h2>اختر نص الاستماع</h2><p class="small">اختر أحد النصوص أو اترك الاختيار عشوائيًا.</p></div>
+<div id="passages" class="grid"></div><div class="center" style="margin-top:20px"><button class="btn secondary" onclick="choose(Math.floor(Math.random()*data.length))"><i class="fa-solid fa-shuffle"></i> نص عشوائي</button></div>
+</section>
+<section id="listen" class="card screen">
+<div class="center"><h2 id="listenTitle"></h2><div class="card" style="background:#f8fafc"><div id="wave" class="wave"><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span></div>
+<div class="controls"><button class="round" onclick="toggle()"><i id="play" class="fa-solid fa-play"></i></button><button class="round" onclick="replay()"><i class="fa-solid fa-rotate-right"></i></button></div><div id="timer" class="timer">00:00</div></div>
+<div class="note" style="background:#fff7ed;border-color:#f59e0b;color:#92400e">الأسئلة مقفلة حتى انتهاء التسجيل الصوتي.</div>
+<div id="locked" class="locked"><i class="fa-solid fa-lock"></i> استمع إلى التسجيل كاملًا.</div>
+<div id="unlock" class="center" style="display:none"><div class="note" style="background:#ecfdf5;border-color:var(--ok);color:#065f46">أحسنت! يمكنك الآن الانتقال إلى الأسئلة.</div><button class="btn" onclick="startQuiz()">الانتقال إلى الأسئلة <i class="fa-solid fa-arrow-left"></i></button></div>
+</div>
+</section>
+<section id="quiz" class="card screen">
+<div class="qhead"><b id="qnum"></b><span id="qtitle" class="small"></span></div><div class="progress"><div id="fill" class="fill"></div></div><div id="qbox" class="question"></div>
+<div class="nav"><button id="prev" class="btn secondary" onclick="prev()">السابق</button><button id="next" class="btn" onclick="next()">التالي</button></div>
+</section>
+<section id="results" class="card screen"><div class="center"><h2>🎉 اكتمل الاختبار!</h2><div class="score"><b id="score"></b><span id="pct"></span></div><div id="eval" class="eval"></div><p><button class="btn" onclick="reset()">حاول مرة أخرى</button></p></div><div class="review"><h3>مراجعة الإجابات</h3><div id="review"></div></div></section>
+</main><footer>إعداد وتقديم أ/ عمر غريب</footer>
+<script>
+const data=[
+{id:1,title:"النص الأول: رحلة عبر الزمن",text:"اسمحوا لي أن أبدأ حديثي بالتأمل في قصة شخصية في نطاق رحلتي عبر الزمن، فالميدالية التي تسلمتها هذا المساء من جلالة ملك السويد، والتي صممها الفنان ليبين الطبيعة على هيئة إيزيس (رمز الأمومة عند قدماء المصريين)، تكشف عن وجهها سيدة تقف بجانبها، في مشهد يرمز إلى أن العلم يكشف أسرار الطبيعة.",qs:[
+["mcq","من الذي سلم الميدالية للشخصية المتحدثة؟",["رئيس وزراء السويد","جلالة ملك السويد","وزير التعليم السويدي","رئيس جامعة ستوكهولم"],1,"ورد في النص: من جلالة ملك السويد."],
+["tf","إيزيس رمز الحكمة عند قدماء المصريين.",["خطأ","صح"],0,"إيزيس رمز الأمومة."],
+["mcq","ماذا يمثل المشهد في تصميم الميدالية؟",["تقدم الفنون","أن العلم يكشف أسرار الطبيعة","السلام العالمي","الرحلات"],1,"هذا هو المعنى المذكور في النص."],
+["mcq","ما معنى أسرار في السياق؟",["خبايا وغوامض","أموال","قوانين","مشكلات"],0,"أسرار الطبيعة تعني خباياها وغوامضها."],
+["tf","تبدأ القصة بحدث جماعي تاريخي واسع.",["خطأ","صح"],0,"بدأ المتحدث بالتأمل في قصة شخصية."],
+["mcq","ما الفكرة الرئيسة؟",["الفنون في السويد","قصة تصميم الميدالية ورمزيتها العلمية","الملوك الأوروبيون","رحلات المكتشفين"],1,"النص يركز على الميدالية ورمزيتها."],
+["text","تعتبر إيزيس عند قدماء المصريين رمزًا لـ ........",[],"الأمومة","ورد ذلك صراحة في النص."],
+["mcq","ما دلالة استخدام إيزيس؟",["ربط الحضارة المصرية بالعلم الحديث","تغير الفصول","جمال أوروبا","تخليد الملوك"],0,"يربط الرمز الحضاري بالعلم."],
+["tf","تسلم المتحدث الميدالية صباحًا.",["خطأ","صح"],0,"النص يقول: هذا المساء."],
+["mcq","أي استنتاج صحيح؟",["التصميم يحمل رسالة علمية وفلسفية","الملك صممها","صممت لفنان سويدي","الطبيعة تكشف نفسها بلا علم"],0,"التصميم يرمز إلى دور العلم في كشف أسرار الطبيعة."]
+]},
+{id:2,title:"النص الثاني: عبقرية العلم",text:"حقًّا، إنها عبقرية العلم التي دفعت بالسباق مع الزمن شطرًا إلى الأمام، من بدايات التقاويم الفلكية منذ ستة آلاف عام مضت في أرض إيزيس (مصر) إلى نظام الفيمتوثانية الذي تكرم من أجله في هذا المساء، باعتباره أقصى إنجاز جوهري في العوالم المجهرية، عوالم الذرات والجزيئات.",qs:[
+["mcq","ما الإنجاز الجوهري الذي تكرم المتحدث من أجله؟",["تقويم الفضاء","نظام الفيمتوثانية","اكتشاف الخلايا","البرمجيات"],1,"ورد: نظام الفيمتوثانية."],
+["tf","بدأت التقاويم الفلكية قبل ستة آلاف عام في مصر.",["خطأ","صح"],1,"النص يذكر ستة آلاف عام وأرض إيزيس (مصر)."],
+["mcq","ما معنى مجهرية؟",["ضخمة","دقيقة لا ترى بالعين المجردة","بعيدة في الفضاء","قديمة"],1,"مرتبطة بالذرات والجزيئات."],
+["tf","الفيمتوثانية إنجاز في عوالم النجوم الكبيرة.",["خطأ","صح"],0,"إنجاز في عوالم الذرات والجزيئات."],
+["mcq","ما الذي دفع السباق مع الزمن؟",["عبقرية العلم","التجارة","الرحلات","المسابقات"],0,"النص يقول: عبقرية العلم."],
+["text","تقع أرض إيزيس المذكورة في النص في دولة ........",[],"مصر","وردت بين قوسين: مصر."],
+["mcq","ما الفكرة الرئيسة؟",["تطور قياس الزمن وعظمة الفيمتوثانية امتدادًا لمسيرة علمية","تاريخ الملوك","التقاويم الزراعية","التقويم الشمسي"],0,"النص يربط الماضي العلمي بالإنجاز الحديث."],
+["tf","بدأت التقاويم الفلكية منذ ألف عام فقط.",["خطأ","صح"],0,"بدأت منذ ستة آلاف عام."],
+["mcq","ما العلاقة بين التقاويم والفيمتوثانية؟",["تناقض","تكامل وامتداد للمسيرة العلمية","صدفة","منافسة تجارية"],1,"يمثلان امتدادًا لتطور المعرفة العلمية."],
+["mcq","ماذا يعكس وصف الفيمتوثانية بأنه أقصى إنجاز جوهري؟",["دقة علمية شديدة في قياس الزمن","صعوبة العلوم المدرسية","قلة أهمية الفيزياء","إلغاء التقاويم"],0,"يعكس دقة الإنجاز العلمي."]
+]},
+{id:3,title:"النص الثالث: نوبيل بين الأمجاد وآمال المستقبل",text:"لقد بدأت حياتي وتعليمي في نفس أرض إيزيس، وأن جائزة نوبل كانت قد عرفت منذ ستة آلاف سنة حين بزغت حضارة مصر القديمة. لكننا كمصر قد حصلت على جوائز نوبل في العديد من مجالات العلم، ولكن عندي أمل كبير في أن هذه الجائزة الأولى سوف تلهم الأجيال الشابة، وتحفزهم على السعي لطلب العلم، وإمكانية الإسهام في دنيا العلوم والتكنولوجيا على المستوى العالمي.",qs:[
+["tf","بدأ المتحدث حياته وتعليمه في أرض مصر.",["خطأ","صح"],1,"أرض إيزيس هي مصر."],
+["mcq","ما الأمل الكبير في نهاية النص؟",["إلهام الأجيال الشابة لطلب العلم والإسهام عالميًا","حل مشكلات الطاقة","منع السفر","جعل السويد مركزًا عربيًا"],0,"هذا هو الأمل المذكور."],
+["mcq","ما معنى بزغت؟",["غربت","ظهرت وأشرقت","تغيرت","توقفت"],1,"بزغت أي ظهرت وأشرقت."],
+["tf","تحفز الجائزة الشباب على الإسهام في العلوم والتكنولوجيا.",["خطأ","صح"],1,"العبارة مطابقة للنص."],
+["mcq","لماذا ربط المتحدث نوبل بحضارة مصر؟",["التأكيد على عراقة جذور الإبداع والمعرفة","مقارنة وسائل النقل","القوانين الفرعونية","بناء الأهرامات"],0,"يربط العلم بالعراقة المصرية."],
+["text","أمل المتحدث الكبير موجه أساسًا إلى ........ الشابة.",[],"الأجيال","ورد: الأجيال الشابة."],
+["mcq","ما الفكرة الرئيسة؟",["الاعتزاز بالنشأة المصرية وتطلع المتحدث لتحفيز الشباب","شرح الفيمتوثانية","تاريخ أوروبا","طرق الفوز بالجوائز"],0,"هذه خلاصة النص."],
+["tf","لم تحصل مصر على أي جوائز نوبل قبل هذه الجائزة.",["خطأ","صح"],0,"النص يذكر حصول مصر على جوائز نوبل في مجالات عديدة."],
+["mcq","ما المستوى الذي يطمح أن تسهم فيه الأجيال؟",["المحلي","الإقليمي","العالمي","الأوروبي"],2,"ورد: على المستوى العالمي."],
+["mcq","كيف تقيم نظرة المتحدث للشباب؟",["متفائلة ومحفزة لطلب العلم","متشائمة","غير مهتمة","تركز على الرياضة"],0,"يعبر عن أمل كبير وتحفيز."]
+]}];
+
+const EMAIL_ENDPOINT = "https://script.google.com/macros/s/AKfycbz-8_bm7z9CpoyVjvKLM79hGcSCBus9r1v-1dKTHA8qXNxn7UHRVyB3nzLBcfhoZJI1-w/exec";
+let studentName="", pi=0,qi=0,ans=[],playing=false,done=false,t=0,timer=null,utter=null;
+function begin(){
+studentName=document.getElementById("studentName").value.trim();
+if(!studentName){alert("من فضلك اكتب اسم الطالب أولًا.");return;}
+show("selection");
+}
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");scrollTo(0,0)}
+function build(){document.getElementById("passages").innerHTML=data.map((x,i)=>`<div class="passage" onclick="choose(${i})"><h3>النص ${i+1}</h3><p>${x.title}</p><span style="color:var(--p);font-weight:700">اختيار النص ←</span></div>`).join("")}
+function choose(i){pi=i;prepare();show("listen")}
+function prepare(){stop();done=false;t=0;document.getElementById("listenTitle").textContent=data[pi].title;document.getElementById("timer").textContent="00:00";document.getElementById("play").className="fa-solid fa-play";document.getElementById("wave").classList.remove("playing");document.getElementById("locked").style.display="block";document.getElementById("unlock").style.display="none"}
+function stop(){clearInterval(timer);if("speechSynthesis"in window) speechSynthesis.cancel();playing=false}
+function toggle(){if(done)return;if(playing){speechSynthesis.pause();playing=false;clearInterval(timer);document.getElementById("play").className="fa-solid fa-play";document.getElementById("wave").classList.remove("playing");return}
+playing=true;document.getElementById("play").className="fa-solid fa-pause";document.getElementById("wave").classList.add("playing");
+if("speechSynthesis"in window){utter=new SpeechSynthesisUtterance(data[pi].text);utter.lang="ar-SA";utter.rate=.82;utter.onend=finish;speechSynthesis.cancel();speechSynthesis.speak(utter)}
+timer=setInterval(()=>{t++;document.getElementById("timer").textContent=`${String(Math.floor(t/60)).padStart(2,"0")}:${String(t%60).padStart(2,"0")}`},1000)}
+function replay(){prepare();toggle()}
+function finish(){if(done)return;done=true;stop();document.getElementById("play").className="fa-solid fa-play";document.getElementById("wave").classList.remove("playing");document.getElementById("locked").style.display="none";document.getElementById("unlock").style.display="block"}
+function startQuiz(){qi=0;ans=new Array(data[pi].qs.length).fill(null);document.getElementById("qtitle").textContent=data[pi].title;show("quiz");render()}
+function render(){let q=data[pi].qs[qi];document.getElementById("qnum").textContent=`السؤال ${qi+1} من ${data[pi].qs.length}`;document.getElementById("fill").style.width=((qi+1)/data[pi].qs.length*100)+"%";let h=`<h3>${q[1]}</h3>`;
+if(q[0]=="text")h+=`<input class="answer" value="${ans[qi]||""}" oninput="ans[qi]=this.value.trim()">`;
+else h+=`<div class="options">${q[2].map((o,i)=>`<label class="opt ${ans[qi]===i?"sel":""}" onclick="pick(${i})"><input type="radio" ${ans[qi]===i?"checked":""}>${o}</label>`).join("")}</div>`;
+document.getElementById("qbox").innerHTML=h;document.getElementById("prev").style.display=qi?"inline-flex":"none";document.getElementById("next").innerHTML=qi==data[pi].qs.length-1?"إرسال الاختبار ✓":"التالي ←"}
+function pick(i){ans[qi]=i;render()}
+function next(){if(ans[qi]===null||ans[qi]===""){alert("يرجى الإجابة عن السؤال قبل الانتقال.");return}if(qi<data[pi].qs.length-1){qi++;render()}else{if(ans.some(x=>x===null||x==="")){alert("يرجى الإجابة عن جميع الأسئلة.");return}result()}}
+function prev(){if(qi){qi--;render()}}
+function result(){let qs=data[pi].qs,score=0;qs.forEach((q,i)=>{let ok=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];if(ok)score++});let pct=Math.round(score/qs.length*100);document.getElementById("score").textContent=`${score}/${qs.length}`;document.getElementById("pct").textContent=pct+"%";document.getElementById("eval").textContent=pct>=90?"امتياز 🌟":pct>=80?"جيد جدًا 👏":pct>=70?"أداء جيد 💪":pct>=60?"مقبول 👍":"حاول مرة أخرى 💙";
+sendResult(studentName, data[pi].title, score, qs.length, pct);
+document.getElementById("review").innerHTML=qs.map((q,i)=>{let correct=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];let ua=q[0]=="text"?ans[i]:q[2][ans[i]];let ca=q[0]=="text"?q[3]:q[2][q[3]];return `<div class="item ${correct?"ok":""}"><b>${q[1]}</b><p><strong>إجابتك:</strong> ${ua} ${correct?"✅":"❌"}</p>${!correct?`<p><strong>الإجابة الصحيحة:</strong> ${ca}</p>`:""}<div class="small"><strong>التوضيح:</strong> ${q[4]}</div></div>`}).join("");show("results")}
+
+function sendResult(name, passage, score, total, pct){
+  if(!EMAIL_ENDPOINT || EMAIL_ENDPOINT.includes("ضع_رابط")) return;
+  const payload={studentName:name, passage, score, total, percentage:pct, submittedAt:new Date().toISOString()};
+  fetch(EMAIL_ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)}).catch(()=>{});
+}
+function reset(){stop();show("selection")}
+build();
+</script>
+</body>
+</html>
