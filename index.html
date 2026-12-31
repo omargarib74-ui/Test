@@ -116,15 +116,23 @@ const SUPABASE_URL="https://sjdcotsilprnbmbhbbpu.supabase.co";const SUPABASE_KEY
 let studentName="", currentStudent=null, founderCode="", founderData=null, pi=0,qi=0,ans=[],playing=false,done=false,t=0,timer=null,utter=null;
 const GRADES=["الصف الرابع الابتدائي","الصف الخامس الابتدائي","الصف السادس الابتدائي","الصف الأول الإعدادي","الصف الثاني الإعدادي","الصف الثالث الإعدادي"];
 async function loadFounderDashboard(){
- const box=document.getElementById("founderGradeDetails");box.innerHTML='<p class="small">جارٍ تحميل بيانات المنصة...</p>';
+ const stats=document.getElementById("founderStats");
+ const gradesBox=document.getElementById("founderGrades");
+ const box=document.getElementById("founderGradeDetails");
+ stats.innerHTML="";
+ gradesBox.innerHTML=GRADES.map((g,i)=>'<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>جارٍ تحميل بيانات الصف...</p><b>فتح إدارة الصف ←</b></div>').join("");
+ box.innerHTML='<div class="note">جارٍ تحميل بيانات لوحة المؤسس...</div>';
  try{
   founderData=await sbRpc("founder_dashboard",{p_code:founderCode});
   const students=founderData.students||[],materials=founderData.materials||[],results=founderData.results||[];
-  document.getElementById("founderStats").innerHTML='<div class="passage"><h3>إجمالي الأكواد</h3><strong>'+students.length+'</strong></div><div class="passage"><h3>طلاب سجلوا بياناتهم</h3><strong>'+students.filter(s=>s.registered_at).length+'</strong></div><div class="passage"><h3>المواد المنشورة</h3><strong>'+materials.filter(m=>m.is_published).length+'</strong></div><div class="passage"><h3>نتائج الاختبارات</h3><strong>'+results.length+'</strong></div>';
-  document.getElementById("founderGrades").innerHTML=GRADES.map((g,i)=>{let ss=students.filter(s=>s.grade===g);let mm=materials.filter(m=>m.grade===g);return '<div class="founder-grade" onclick="openFounderGrade('+i+')"><h3>'+g+'</h3><p>الأكواد: '+ss.length+' · الطلاب المسجلون: '+ss.filter(s=>s.registered_at).length+'</p><p>المواد: '+mm.length+'</p><b>فتح إدارة الصف ←</b></div>'}).join("");
+  stats.innerHTML='<div class="passage"><h3>إجمالي الأكواد</h3><strong>'+students.length+'</strong></div><div class="passage"><h3>طلاب سجلوا بياناتهم</h3><strong>'+students.filter(s=>s.registered_at).length+'</strong></div><div class="passage"><h3>المواد المنشورة</h3><strong>'+materials.filter(m=>m.is_published).length+'</strong></div><div class="passage"><h3>نتائج الاختبارات</h3><strong>'+results.length+'</strong></div>';
+  gradesBox.innerHTML=GRADES.map((g,i)=>{let ss=students.filter(s=>s.grade===g);let mm=materials.filter(m=>m.grade===g);return '<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>الأكواد: '+ss.length+' · الطلاب المسجلون: '+ss.filter(s=>s.registered_at).length+'</p><p>المواد: '+mm.length+'</p><b>فتح إدارة الصف ←</b></div>'}).join("");
   document.getElementById("founderResults").innerHTML=results.length?results.slice(0,12).map(r=>'<div class="passage"><b>'+escapeHtml(r.student_name||"طالب")+'</b> – '+escapeHtml(r.grade||"")+'<p>'+escapeHtml(r.quiz_title)+' · '+r.score+'/'+r.total+' ('+r.percentage+'%)</p></div>').join(""):'<p class="small">لا توجد نتائج اختبارات مسجلة حتى الآن.</p>';
   box.innerHTML='<div class="note">اختر صفًا من المربعات بالأعلى لعرض التفاصيل وإضافة المواد.</div>';
- }catch(e){box.innerHTML='<div class="note">تعذر تحميل البيانات: '+escapeHtml(e.message)+'</div>'}
+ }catch(e){
+  gradesBox.innerHTML=GRADES.map((g,i)=>'<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>اضغط لفتح الصف</p><b>فتح إدارة الصف ←</b></div>').join("");
+  box.innerHTML='<div class="note" style="color:#b91c1c">تعذر تحميل إحصائيات الصفوف: '+escapeHtml(e.message)+' — المربعات ظاهرة ويمكنك فتح الصفوف بعد نجاح الاتصال.</div>';
+ }
 }
 function openFounderGrade(i){
  const grade=GRADES[i],students=(founderData?.students||[]).filter(s=>s.grade===grade),materials=(founderData?.materials||[]).filter(m=>m.grade===grade).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
