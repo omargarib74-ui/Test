@@ -112,7 +112,7 @@ const data=[
 ["mcq","كيف تقيم نظرة المتحدث للشباب؟",["متفائلة ومحفزة لطلب العلم","متشائمة","غير مهتمة","تركز على الرياضة"],0,"يعبر عن أمل كبير وتحفيز."]
 ]}];
 
-const SUPABASE_URL="https://sjdcotsilprnbmbhbbpu.supabase.co";const SUPABASE_KEY="sb_publishable_Y9I8XYCtkYo37lotahMDHA_cxj0oB7J";async function sbRpc(fn,args){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify(args)});if(!r.ok)throw new Error("تعذر الاتصال بالخادم ("+r.status+")");return r.json()}
+const SUPABASE_URL="https://sjdcotsilprnbmbhbbpu.supabase.co";const SUPABASE_KEY="sb_publishable_Y9I8XYCtkYo37lotahMDHA_cxj0oB7J";async function sbRpc(fn,args){const r=await fetch(SUPABASE_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY},body:JSON.stringify(args)});const raw=await r.text();let data;try{data=raw?JSON.parse(raw):null}catch{data=raw}if(!r.ok){const detail=typeof data==="string"?data:(data?.message||data?.details||data?.hint||JSON.stringify(data));throw new Error("خطأ الخادم "+r.status+": "+detail)}return data}
 let studentName="", currentStudent=null, founderCode="", founderData=null, pi=0,qi=0,ans=[],playing=false,done=false,t=0,timer=null,utter=null;
 const GRADES=["الصف الرابع الابتدائي","الصف الخامس الابتدائي","الصف السادس الابتدائي","الصف الأول الإعدادي","الصف الثاني الإعدادي","الصف الثالث الإعدادي"];
 async function loadFounderDashboard(){
