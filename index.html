@@ -98,6 +98,13 @@ body:has(#codeLogin.active)>main{max-width:none;margin:0;padding:0}
 @media(max-height:720px) and (max-width:600px){.login-art{height:245px}.login-eagle{width:245px}.login-brand{margin:4px 0 12px}.login-card{padding:24px 20px}.login-form .answer{min-height:56px}.login-form .btn{min-height:58px}}
 @media(prefers-reduced-motion:reduce){.eagle-spark{animation:none!important}}
 
+
+/* Gentle entrance and subtle idle motion for the approved eagle mascot */
+.login-eagle{opacity:0;animation:eagleRise 1.15s cubic-bezier(.2,.75,.25,1) .08s forwards,eagleFloat 5.4s ease-in-out 1.23s infinite;transform-origin:50% 85%}
+@keyframes eagleRise{from{opacity:0;transform:translateY(72px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes eagleFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(.45deg)}}
+@media(prefers-reduced-motion:reduce){.login-eagle{opacity:1;animation:none!important;transform:none!important}}
+
 </style>
 </head>
 <body>
@@ -105,7 +112,7 @@ body:has(#codeLogin.active)>main{max-width:none;margin:0;padding:0}
 <main>
 <section id="codeLogin" class="screen active login-screen">
 <div class="login-art" aria-label="تميمة النسر التعليمية">
-  <img class="login-eagle" src="data:image/webp;base64,DATAURI_PLACEHOLDER" alt="النسر بطل منصة الجهبذ">
+  <img class="login-eagle" src="eagle-optimized.webp" alt="النسر بطل منصة الجهبذ">
   <span class="eagle-spark eagle-spark-one">✦</span><span class="eagle-spark eagle-spark-two">✧</span>
 </div>
 <div class="login-brand"><h1>الجهبذ</h1><p>منصة أ/ عمر غريب التعليمية</p></div>
