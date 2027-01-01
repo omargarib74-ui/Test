@@ -197,7 +197,12 @@ body:not(:has(#codeLogin.active))>main{max-width:1080px;margin:26px auto;padding
 <div id="founderGrades" class="grid"></div>
 <div id="founderGradeDetails"></div>
 <h3>آخر نتائج الاختبارات</h3><div id="founderResults"></div>
-<div class="center"><button class="btn secondary" onclick="logoutStudent()">تسجيل الخروج</button></div></section><section id="studentDashboard" class="card screen"><div class="hero"><i class="fa-solid fa-user-graduate"></i><h2 id="studentWelcome">أهلًا بك</h2><p id="studentGrade"></p><div class="note">تم التعرف على كودك. هذا القسم مخصص لصفك.</div><div id="gradeMessage"></div><div id="materialsList"></div><button class="btn secondary" onclick="logoutStudent()">تسجيل الخروج</button></div></section><section id="comprehensiveExam" class="card screen"><div class="hero"><i class="fa-solid fa-file-circle-check"></i><h2>الامتحان الشامل الأول</h2><p>اللغة العربية – الصف الأول الإعدادي – الترم الأول 2027</p><div class="note">قسم مستقل عن اختبار فهم المسموع.</div><div class="grid"><div class="passage"><h3>التعبير الكتابي</h3><p>سيرة غيرية</p></div><div class="passage"><h3>الاستماع</h3><p>المتحف المصري الكبير</p></div><div class="passage"><h3>القراءة</h3><p>أشياء صنعت مني كاتبًا</p></div><div class="passage"><h3>النصوص</h3><p>بطولات مصرية – شباب اليوم صناع الغد</p></div><div class="passage"><h3>النحو</h3><p>تطبيقات نحوية وصرفية</p></div><div class="passage"><h3>الإملاء</h3><p>أسئلة الإملاء</p></div></div><div class="note">معاينة هيكل القسم فقط. الأسئلة التفصيلية لم تُدرج بعد، وسؤال الخط محذوف نهائيًا.</div><button class="btn secondary" onclick="show('studentDashboard')">العودة إلى صفحة الطالب</button></div></section>
+<div class="center"><button class="btn secondary" onclick="logoutStudent()">تسجيل الخروج</button></div></section><section id="studentDashboard" class="card screen"><div class="hero"><i class="fa-solid fa-user-graduate"></i><h2 id="studentWelcome">أهلًا بك</h2><p id="studentGrade"></p><div class="note">تم التعرف على كودك. هذا القسم مخصص لصفك.</div><div id="gradeMessage"></div><div id="materialsList"></div><button class="btn secondary" onclick="logoutStudent()">تسجيل الخروج</button></div></section><section id="comprehensiveExam" class="card screen">
+<div class="qhead"><div><h2 style="margin:0">الامتحان الشامل الأول</h2><p class="small">لغة عربية – الصف الأول الإعدادي – الترم الأول ٢٠٢٧</p></div><button class="btn secondary" onclick="show('studentDashboard')">خروج</button></div>
+<div class="note">أجب عن جميع الأسئلة. الأسئلة الموضوعية تُصحح آليًا، أما التعبير والأسئلة المقالية فتحتاج إلى مراجعة المعلم. لا يوجد سؤال خط.</div>
+<div id="comprehensiveBody"></div>
+<div class="nav"><button class="btn secondary" onclick="show('studentDashboard')">العودة</button><button class="btn" onclick="submitComprehensive()">تسليم الإجابات ✓</button></div>
+</section>
 <section id="landing" class="card screen">
 <div class="hero"><i class="fa-solid fa-headphones-simple"></i><h2>اختبار فهم المسموع التفاعلي</h2><p>درس: «ميدالية زويل تكشف أسرار الطبيعة»</p>
 <div class="note">استمع جيدًا إلى النص، ثم أجب عن الأسئلة التي ستظهر بعد انتهاء الاستماع.</div>
@@ -300,7 +305,7 @@ async function addFounderMaterial(i){
 }
 async function deleteFounderMaterial(id,i){if(!confirm("هل تريد حذف هذه المادة؟"))return;try{await sbRpc("founder_delete_material",{p_code:founderCode,p_id:id});await loadFounderDashboard();openFounderGrade(i)}catch(e){alert("تعذر الحذف: "+e.message)}}
 async function loginFounder(){const code=document.getElementById("founderCode").value.trim(),e=document.getElementById("founderError");e.style.display="none";try{const ok=await sbRpc("verify_founder_code",{p_code:code});if(ok===true){document.getElementById("founderCode").value="";show("founderDashboard")}else{e.textContent="كود المؤسس غير صحيح.";e.style.display="block"}}catch(err){e.textContent="تعذر التحقق من الكود. حاول مرة أخرى.";e.style.display="block"}}async function loginStudent(){const c=document.getElementById("studentCode").value.trim().toUpperCase(),e=document.getElementById("codeError"),fields=document.getElementById("registrationFields"),btn=document.getElementById("loginButton");e.style.display="none";btn.disabled=true;btn.textContent="جارٍ التحقق...";try{const founderOk=await sbRpc("verify_founder_code",{p_code:c});if(founderOk===true){localStorage.setItem("jahabidh_session_code",c);founderCode=c;show("founderDashboard");await loadFounderDashboard();return}const rows=await sbRpc("student_login",{p_code:c});const s=Array.isArray(rows)?rows[0]:rows;if(!s){e.textContent="الكود غير صحيح. راجع الكود مع المعلم.";e.style.display="block";fields.style.display="none";return}if(!s.is_registered){fields.style.display="block";btn.textContent="تسجيل البيانات وتفعيل الحساب";btn.disabled=false;btn.onclick=registerStudent;return}localStorage.setItem("jahabidh_session_code",c);currentStudent={id:s.student_id,name:s.student_name,grade:s.grade,code:c};studentName=s.student_name;await openStudentDashboard();}catch(err){e.textContent=err.message||"حدث خطأ، حاول مرة أخرى.";e.style.display="block"}finally{btn.disabled=false;if(btn.onclick!==registerStudent)btn.textContent="دخول إلى المنصة ←"}}async function registerStudent(){const c=document.getElementById("studentCode").value.trim().toUpperCase(),name=document.getElementById("regName").value.trim(),phone=document.getElementById("regPhone").value.trim(),guardian=document.getElementById("guardianPhone").value.trim(),e=document.getElementById("codeError"),btn=document.getElementById("loginButton");if(!name||!phone||!guardian){e.textContent="أكمل الاسم ورقم هاتفك ورقم ولي الأمر.";e.style.display="block";return}btn.disabled=true;btn.textContent="جارٍ حفظ البيانات...";try{const rows=await sbRpc("register_student",{p_code:c,p_name:name,p_phone:phone,p_guardian_phone:guardian});const s=Array.isArray(rows)?rows[0]:rows;if(!s)throw new Error("لم نتمكن من تفعيل الحساب.");localStorage.setItem("jahabidh_session_code",c);currentStudent={id:s.student_id,name:s.student_name,grade:s.grade,code:c};studentName=s.student_name;await openStudentDashboard()}catch(err){e.textContent=err.message||"تعذر التسجيل.";e.style.display="block"}finally{btn.disabled=false;btn.textContent="تسجيل البيانات وتفعيل الحساب"}}async function openStudentDashboard(){document.getElementById("headerGrade").textContent=currentStudent.grade;document.getElementById("studentWelcome").textContent="أهلًا بك، "+currentStudent.name;document.getElementById("studentGrade").textContent=currentStudent.grade;const gm=document.getElementById("gradeMessage");gm.innerHTML=currentStudent.grade==="الصف الأول الإعدادي"?'<div class="grid"><div class="passage"><i class="fa-solid fa-headphones-simple" style="font-size:30px;color:var(--p)"></i><h3>اختبار فهم المسموع</h3><p>ميدالية زويل تكشف أسرار الطبيعة</p><button class="btn" onclick="show(\\'landing\\')">دخول اختبار الاستماع ←</button></div><div class="passage"><i class="fa-solid fa-file-circle-check" style="font-size:30px;color:var(--p)"></i><h3>الامتحان الشامل الأول</h3><p>لغة عربية – الترم الأول 2027</p><button class="btn" onclick="show(\\'comprehensiveExam\\')">دخول الامتحان الشامل ←</button></div></div>':'<p>المواد التعليمية الخاصة بصفك:</p>';const box=document.getElementById("materialsList");box.innerHTML="<p>جارٍ تحميل المواد...</p>";show("studentDashboard");try{const items=await sbRpc("student_materials",{p_code:currentStudent.code});box.innerHTML=items.length?items.map(m=>'<div class="passage"><h3>'+escapeHtml(m.title)+'</h3><p>'+escapeHtml(m.description||"")+'</p><a class="btn" style="display:inline-block;text-decoration:none" target="_blank" rel="noopener" href="'+safeUrl(m.resource_url)+'">فتح المادة</a></div>').join(""):'<p class="small">لا توجد مواد منشورة لهذا الصف حاليًا.</p>'}catch(err){box.innerHTML='<p class="small">تعذر تحميل المواد حاليًا.</p>'}}function escapeHtml(v){return String(v||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function safeUrl(v){try{const u=new URL(v);return ["http:","https:"].includes(u.protocol)?u.href:"#"}catch{return "#"}}function logoutStudent(){localStorage.removeItem("jahabidh_session_code");stop();currentStudent=null;studentName="";document.getElementById("studentCode").value="";document.getElementById("registrationFields").style.display="none";document.getElementById("loginButton").onclick=loginStudent;document.getElementById("headerGrade").textContent="مرحبًا بك في منصتنا التعليمية";show("codeLogin");}function begin(){if(!currentStudent){show("codeLogin");return;}show("selection");}
-function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");scrollTo(0,0)}
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active");if(id==="comprehensiveExam")renderComprehensiveExam();scrollTo(0,0)}
 function build(){document.getElementById("passages").innerHTML=data.map((x,i)=>`<div class="passage" onclick="choose(${i})"><h3>النص ${i+1}</h3><p>${x.title}</p><span style="color:var(--p);font-weight:700">اختيار النص ←</span></div>`).join("")}
 function choose(i){pi=i;prepare();show("listen")}
 function prepare(){stop();done=false;t=0;document.getElementById("listenTitle").textContent=data[pi].title;document.getElementById("timer").textContent="00:00";document.getElementById("play").className="fa-solid fa-play";document.getElementById("wave").classList.remove("playing");document.getElementById("locked").style.display="block";document.getElementById("unlock").style.display="none"}
@@ -322,6 +327,80 @@ function prev(){if(qi){qi--;render()}}
 function result(){let qs=data[pi].qs,score=0;qs.forEach((q,i)=>{let ok=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];if(ok)score++});let pct=Math.round(score/qs.length*100);document.getElementById("score").textContent=`${score}/${qs.length}`;document.getElementById("pct").textContent=pct+"%";document.getElementById("eval").textContent=pct>=90?"امتياز 🌟":pct>=80?"جيد جدًا 👏":pct>=70?"أداء جيد 💪":pct>=60?"مقبول 👍":"حاول مرة أخرى 💙";
 sbRpc("save_quiz_result",{p_code:currentStudent.code,p_title:data[pi].title,p_score:score,p_total:qs.length}).catch(()=>{});
 document.getElementById("review").innerHTML=qs.map((q,i)=>{let correct=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];let ua=q[0]=="text"?ans[i]:q[2][ans[i]];let ca=q[0]=="text"?q[3]:q[2][q[3]];return `<div class="item ${correct?"ok":""}"><b>${q[1]}</b><p><strong>إجابتك:</strong> ${ua} ${correct?"✅":"❌"}</p>${!correct?`<p><strong>الإجابة الصحيحة:</strong> ${ca}</p>`:""}<div class="small"><strong>التوضيح:</strong> ${q[4]}</div></div>`}).join("");show("results")}
+
+
+const comprehensiveQuestions = [
+{section:"السؤال الأول: التعبير الكتابي",items:[
+{type:"essay",q:"اكتب سيرة غيرية لشخصية تلهمك، مع مراعاة عناصر السيرة الغيرية واختيار المفردات والتعبيرات الدقيقة مع إملاء وخط سليمين، بعدد كلمات يتراوح بين (١٣٠ – ١٧٠) كلمة من (١٤ – ١٦) سطرًا.",hint:"يُقيّم حسب عدد الكلمات والأسطر وعناصر السيرة الغيرية وسلامة الإملاء والخط."}]},
+{section:"السؤال الثاني: نص الاستماع",items:[
+{type:"mcq",q:"معنى «هيبة»:",o:["عظمة","روعة","بهجة"],a:0},
+{type:"mcq",q:"صُمِّم المتحف على شكل مثلثات ليجمع بين:",o:["الرياضيات والفن","التاريخ والحضارة","الحداثة والعراقة"],a:0},
+{type:"mcq",q:"يوجد تمثال الملك رمسيس الثالث عند البهو الرئيس للمتحف.",o:["صحيح","خطأ"],a:1},
+{type:"mcq",q:"يضم المتحف المصري أكثر من مئة ألف قطعة أثرية.",o:["صحيح","خطأ"],a:0},
+{type:"essay",q:"أين يقع المتحف المصري الكبير؟"}]},
+{section:"السؤال الثالث: من درس «أشياء صنعت مني كاتبًا»",items:[
+{type:"passage",text:"يقول العقاد: «إنني أؤمن بكلمات التشجيع التي يتلقاها الناشئ في مطلع حياته ممن يثق بهم ويعتد برأيهم، فيمضي إلى وجهته على يقين من النجاح. وأؤمن بالظروف وفعلها في تمهيد أسباب النجاح وتيسير البدء في طريقه، ثم المثابرة عليه إلى غاياته القريبة والبعيدة»."},
+{type:"mcq",q:"مضاد «التشجيع»:",o:["التثبيط","التقليل","التهويل"],a:0},
+{type:"mcq",q:"معنى «المثابرة»:",o:["السعي والاجتهاد","التفاؤل والأمل","المواظبة والمداومة"],a:2},
+{type:"mcq",q:"العلاقة بين كلمتي (القريبة) و(البعيدة):",o:["ترادف","تضاد","تجانس"],a:1},
+{type:"essay",q:"بمَ يؤمن الكاتب كما فهمت من الفقرة؟"},
+{type:"essay",q:"استخرج من الفقرة أسلوبًا وبين نوعه."}]},
+{section:"السؤال الرابع: من درس «بطولات مصرية»",items:[
+{type:"passage",text:"«مصرنا مليئة بالمواهب والنماذج الملهمة التي استطاعت أن ترفع اسم الوطن عاليًا في المحافل الدولية. فهناك أبطال في الرياضة أثبتوا أن الإصرار والعمل الجاد هما طريق المجد، وأصبحوا قدوة لكل من يحلم بالنجاح. فمن المواقف الرائعة والمشتركة بين أبطالنا احتضانهم لعلم مصر لحظة وقوفهم على منصات التتويج في مشهد يخلّد في ذاكرة الوطن تزهى به القلوب وتفخر به الأعين»."},
+{type:"mcq",q:"مفرد «المحافل»:",o:["الحفل","الحفلة","المحفل"],a:2},
+{type:"mcq",q:"مرادف «تزهى»:",o:["تفرح","تشعر","تفخر"],a:2},
+{type:"mcq",q:"مضاد «يخلّد»:",o:["يفنى","يضعف","يبقى"],a:0},
+{type:"essay",q:"ما الذي أثبته أبطال الرياضة؟"},
+{type:"essay",q:"ما الموقف المشترك بين أبطال مصر عند تكريمهم دوليًا؟ وعلامَ يدل ذلك؟"},
+{type:"essay",q:"ما الذي تميّز به أحمد الجندي منذ صغره؟"}]},
+{section:"السؤال الخامس: من نص «شباب اليوم ... صناع الغد»",items:[
+{type:"passage",text:"قال إبراهيم ناجي:\nأَجَلْ، إِنَّ ذَا يَوْمٌ لَمَنْ يَفْتَدِي مِصْرًا فَمِصْرُ هِيَ المِحْرَابُ وَالجَنَّةُ الْكُبْرَى\nسلامًا شباب النيل في كل موقفٍ على الدهر يجني المجد أو يجلب الفخرَا\nتعالوا نقل للصعب أهلاً فإننا شبابٌ ألفنا الصعب والمطلب الوعرَا\nشبابٌ إذا نامت عيونٌ فإننا بكرنا بكور الطير نستقبل الفجرَا\nشبابٌ نزلنا حومة المجد كلنا ومن يغتدِ للنصر يَنْتَزِعِ النصرَا"},
+{type:"mcq",q:"مضاد «الوعر»:",o:["البعيد","القريب","السهل"],a:2},
+{type:"mcq",q:"جمع «المجد»:",o:["مجائد","مجود","أمجاد"],a:2},
+{type:"mcq",q:"«سلامًا» صورة حسية نوعها:",o:["بصرية","سمعية","تذوقية"],a:1},
+{type:"mcq",q:"علاقة «فمصر هي المحراب والجنة الكبرى» بما قبلها:",o:["تعليل","نتيجة","استدراك"],a:0},
+{type:"essay",q:"إلامَ يدعو الشاعر شباب مصر؟"},
+{type:"essay",q:"ماذا يحدث لو اعتاد الشباب على الكسل وتأجيل العمل؟"},
+{type:"essay",q:"أكمل: «تعالوا» أسلوب إنشائي نوعه ..."},
+{type:"essay",q:"وضّح الخيال في قول الشاعر: «نستقبل الفجرَا»، وغرضه."}]},
+{section:"السؤال السادس: النحو",items:[
+{type:"passage",text:"«إن من أعظم ما بناه المصريون حضارتهم، فالحضارة المصرية حضارة عظيمة تقشعر لها الأبدان، ومتى تذهب إلى منطقة الأهرامات تنبهر بالمتحف الكبير، فيا بني مصر لتخلصوا في العمل كي تستعيدوا مجد أجدادكم وتستقر حياتكم»."},
+{type:"essay",q:"أعرب: (حضارتهم – الأبدان – لتخلصوا)."},
+{type:"essay",q:"استخرج من الفقرة: فعلًا متعديًا، وفعلًا لازمًا، وفعلًا مجردًا، وفعلًا ثلاثيًا مزيدًا بحرف، وفعلًا ثلاثيًا مزيدًا بحرفين، وفعلًا ثلاثيًا مزيدًا بثلاثة أحرف، وفعلًا رباعيًا مزيدًا، وفعلًا صحيحًا مضعفًا، وفعلًا معتلًا ناقصًا، وفعلًا معتلًا أجوف."},
+{type:"mcq",q:"«عندما رأت الطفلة أمها فرحت». الفعل (رأت):",o:["صحيح مهموز","معتل أجوف","معتل ناقص"],a:0},
+{type:"mcq",q:"«يزن التاجر الأمين الفاكهة بدقة». الفعل (يزن):",o:["صحيح مضعف","معتل أجوف","معتل مثال"],a:2},
+{type:"mcq",q:"«صار الجو باردًا». الفعل (صار):",o:["فعل لازم","فعل متعدٍ","لا يوصف بلزوم أو تعدٍ"],a:2},
+{type:"mcq",q:"«ذهبت الأسرة أمس إلى الحدائق وشاهدت الأشجار واستمتعت بالطبيعة». الفعل المتعدي:",o:["ذهب","شاهد","استمتع"],a:1}]},
+{section:"السؤال السابع: الإملاء",items:[
+{type:"mcq",q:"«... الإنسان يؤثر عليه».",o:["منشء","منشأ","منشؤ"],a:1},
+{type:"mcq",q:"«لا ... عمل اليوم».",o:["تأجل","تؤجل","تؤجل"],a:1},
+{type:"mcq",q:"«يجب تحقيق مبدأ ... الفرص بين المتسابقين».",o:["تكافأ","تكافئ","تكافؤ"],a:2},
+{type:"mcq",q:"«... النجوم في السماء».",o:["تتلألأ","تتلؤلؤ","تتلألؤ"],a:0},
+{type:"essay",q:"«أتأثر بمناظر البؤس». لماذا رُسمت الهمزة على واو في كلمة «البؤس»؟"}]}
+];
+function renderComprehensiveExam(){
+ const host=document.getElementById("comprehensiveBody"); if(!host)return;
+ let n=0; host.innerHTML=comprehensiveQuestions.map(sec=>'<section class="founder-panel" style="margin:18px 0"><h2>'+sec.section+'</h2>'+sec.items.map(item=>{
+ if(item.type==="passage")return '<div class="note" style="white-space:pre-line">'+item.text+'</div>';
+ n++; const id="ce_"+n;
+ if(item.type==="mcq")return '<div style="margin:18px 0"><h3>'+n+'. '+item.q+'</h3><div class="options">'+item.o.map((o,i)=>'<label class="opt"><input type="radio" name="'+id+'" value="'+i+'"> '+o+'</label>').join("")+'</div></div>';
+ return '<div style="margin:18px 0"><h3>'+n+'. '+item.q+'</h3><textarea class="answer" id="'+id+'" rows="'+(item.q.includes("سيرة غيرية")?9:3)+'" style="width:100%;resize:vertical" placeholder="اكتب إجابتك هنا..."></textarea>'+(item.hint?'<p class="small">'+item.hint+'</p>':'')+'</div>';
+ }).join("")+'</section>').join("");
+}
+function submitComprehensive(){
+ const host=document.getElementById("comprehensiveBody");let objective=0,correct=0,manual=0,answered=0,total=0,details=[];
+ comprehensiveQuestions.forEach(sec=>sec.items.forEach(item=>{
+ if(item.type==="passage")return;total++;
+ if(item.type==="mcq"){const el=host.querySelector('input[name="ce_'+total+'"]:checked');if(el){answered++;if(Number(el.value)===item.a)correct++;}else details.push("لم تتم الإجابة عن: "+item.q);objective++;}
+ else {const el=document.getElementById("ce_"+total);if(el&&el.value.trim()){answered++;manual++;}else details.push("لم تتم الإجابة عن: "+item.q);}
+ }));
+ if(answered===0){alert("لم تُسجّل أي إجابة بعد.");return;}
+ const pct=objective?Math.round(correct/objective*100):0;
+ const msg="تم تسليم الامتحان.\nالإجابات الموضوعية الصحيحة: "+correct+" من "+objective+" ("+pct+"%).\nالإجابات المقالية المكتوبة: "+manual+"، وتحتاج إلى مراجعة المعلم.";
+ alert(msg);
+ if(currentStudent)sbRpc("save_quiz_result",{p_code:currentStudent.code,p_title:"الامتحان الشامل الأول – لغة عربية – أولى إعدادي 2027",p_score:correct,p_total:objective}).catch(()=>{});
+ show("studentDashboard");
+}
 
 function sendResult(name, passage, score, total, pct){
   if(!EMAIL_ENDPOINT || EMAIL_ENDPOINT.includes("ضع_رابط")) return;
