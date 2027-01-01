@@ -80,20 +80,33 @@ body:has(#codeLogin.active)>main{max-width:none;margin:0;padding:0}
 @media(min-width:700px){.login-screen{padding-bottom:160px}.login-art{height:360px}.login-card{padding:32px 34px}.login-brand{margin-top:4px}}
 @media(prefers-reduced-motion:reduce){.login-screen.active{animation:none}.login-star,.float-letter{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Eagle mascot login refinement */
+.login-screen{padding:0 18px 125px}
+.login-art{height:clamp(265px,38vh,350px);margin:0 -18px;border-radius:0 0 46% 46% / 0 0 14% 14%;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(ellipse at 50% 72%,#b9827e 0%,#8d5a5f 62%,#75464c 100%)}
+.login-eagle{display:block;width:min(82vw,330px);height:96%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 14px 12px #382b2b35);position:relative;z-index:2}
+.eagle-spark{position:absolute;color:#e0a94a;font-size:34px;filter:drop-shadow(0 3px 5px #382b2b55);z-index:3}
+.eagle-spark-one{top:23%;right:14%;animation:floatA 5s ease-in-out infinite}
+.eagle-spark-two{top:42%;left:13%;font-size:25px;animation:floatB 6s ease-in-out infinite}
+.login-brand{margin:8px 0 18px}
+.login-brand h1{font-size:clamp(38px,9vw,54px)}
+.login-card{width:min(100%,540px);padding:32px 28px 30px;border-radius:28px 28px 28px 10px}
+.login-intro{font-size:16px;margin-bottom:25px}
+.login-form .answer{min-height:62px;font-size:17px;border-radius:16px;padding:15px 18px}
+.login-form .btn{min-height:64px;font-size:18px;margin-top:18px!important}
+@media(min-width:700px){.login-screen{padding-bottom:145px}.login-art{height:350px}.login-eagle{width:310px}.login-card{padding:36px 42px}}
+@media(max-height:720px) and (max-width:600px){.login-art{height:245px}.login-eagle{width:245px}.login-brand{margin:4px 0 12px}.login-card{padding:24px 20px}.login-form .answer{min-height:56px}.login-form .btn{min-height:58px}}
+@media(prefers-reduced-motion:reduce){.eagle-spark{animation:none!important}}
+
 </style>
 </head>
 <body>
 <header><h1 style="font-size:clamp(34px,6vw,48px)">منصة الجهبذ</h1><p id="headerGrade">منصة أ/ عمر غريب التعليمية</p><span class="badge">أ/ عمر غريب</span></header>
 <main>
 <section id="codeLogin" class="screen active login-screen">
-<div class="login-art" aria-hidden="true">
-  <div class="login-arch">
-    <svg class="login-star" viewBox="0 0 120 120"><path d="M60 4 70 39 101 19 81 50 116 60 81 70 101 101 70 81 60 116 50 81 19 101 39 70 4 60 39 50 19 19 50 39Z" fill="#e0a94a"/></svg>
-    <span class="arch-letter">ض</span>
-    <span class="float-letter letter-q">ق</span><span class="float-letter letter-a">ع</span>
-    <svg class="arch-lines" viewBox="0 0 320 230" preserveAspectRatio="none"><path d="M24 210 Q160 80 296 210" fill="none" stroke="#e0a94a" stroke-width="2" opacity=".55"/><path d="M45 210 Q160 110 275 210" fill="none" stroke="#f7eee8" stroke-width="1.5" opacity=".55"/></svg>
-  </div>
-  <div class="login-dots"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="login-art" aria-label="تميمة النسر التعليمية">
+  <img class="login-eagle" src="data:image/webp;base64,DATAURI_PLACEHOLDER" alt="النسر بطل منصة الجهبذ">
+  <span class="eagle-spark eagle-spark-one">✦</span><span class="eagle-spark eagle-spark-two">✧</span>
 </div>
 <div class="login-brand"><h1>الجهبذ</h1><p>منصة أ/ عمر غريب التعليمية</p></div>
 <div class="login-card">
