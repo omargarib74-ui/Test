@@ -196,7 +196,7 @@ body:not(:has(#codeLogin.active))>main{max-width:1080px;margin:26px auto;padding
 <h3>الفصول الدراسية</h3><p class="small">اضغط على الصف لعرض طلابه ومواده وإضافة مادة جديدة.</p>
 <div id="founderGrades" class="grid"></div>
 <div id="founderGradeDetails"></div>
-<h3>آخر نتائج الاختبارات</h3><div id="founderResults"></div>
+<h3>تقارير الامتحانات</h3><p class="small">افتح أي تقرير لمراجعة بيانات الطالب وإجاباته، وحدد الأسئلة المقالية التي تحتاج تصحيحًا يدويًا.</p><div id="founderResults"></div><div id="founderReportDetail"></div>
 <div class="center"><button class="btn secondary" onclick="logoutStudent()">تسجيل الخروج</button></div></section><section id="studentDashboard" class="card screen"><div class="hero"><i class="fa-solid fa-user-graduate"></i><h2 id="studentWelcome">أهلًا بك</h2><p id="studentGrade"></p><div class="note">تم التعرف على كودك. هذا القسم مخصص لصفك.</div><div id="gradeMessage"></div><div id="materialsList"></div><button class="btn secondary" onclick="logoutStudent()">تسجيل الخروج</button></div></section><section id="comprehensiveExam" class="card screen">
 <div class="qhead"><div><h2 style="margin:0">الامتحان الشامل الأول</h2><p class="small">لغة عربية – الصف الأول الإعدادي – الترم الأول ٢٠٢٧</p></div></div>
 <div class="note">أجب عن جميع الأسئلة. الأسئلة الموضوعية تُصحح آليًا، أما التعبير والأسئلة المقالية فتحتاج إلى مراجعة المعلم. لا يوجد سؤال خط.</div>
@@ -282,12 +282,26 @@ async function loadFounderDashboard(){
   const allMaterialCount=materials.length+builtInMaterialCount;
   stats.innerHTML='<div class="passage"><h3>إجمالي الأكواد</h3><strong>'+students.length+'</strong></div><div class="passage"><h3>طلاب سجلوا بياناتهم</h3><strong>'+students.filter(s=>s.registered_at).length+'</strong></div><div class="passage"><h3>إجمالي الماتيريال</h3><strong>'+allMaterialCount+'</strong></div><div class="passage"><h3>نتائج الاختبارات</h3><strong>'+results.length+'</strong></div>';
   gradesBox.innerHTML=GRADES.map((g,i)=>{let ss=students.filter(s=>s.grade===g);let mm=materials.filter(m=>m.grade===g);let builtInCount=g==="الصف الأول الإعدادي"?builtInMaterialCount:0;return '<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>الأكواد: '+ss.length+' · الطلاب المسجلون: '+ss.filter(s=>s.registered_at).length+'</p><p>الماتيريال: '+(mm.length+builtInCount)+'</p><b>فتح إدارة الصف ←</b></div>'}).join("");
-  document.getElementById("founderResults").innerHTML=results.length?results.slice(0,12).map(r=>'<div class="passage"><b>'+escapeHtml(r.student_name||"طالب")+'</b> – '+escapeHtml(r.grade||"")+'<p>'+escapeHtml(r.quiz_title)+' · '+r.score+'/'+r.total+' ('+r.percentage+'%)</p></div>').join(""):'<p class="small">لا توجد نتائج اختبارات مسجلة حتى الآن.</p>';
+  document.getElementById("founderResults").innerHTML=results.length?results.slice(0,30).map(r=>'<div class="passage"><b>'+escapeHtml(r.student_name||"طالب")+'</b> – '+escapeHtml(r.grade||"")+'<p>'+escapeHtml(r.quiz_title)+'</p><p>النتيجة الموضوعية: '+r.score+' من '+r.total+' ( '+r.percentage+'% )</p><p class="small">'+(Array.isArray(r.answer_details)&&r.answer_details.length? "تم حفظ تفاصيل الإجابات":"نتيجة قديمة بلا تفاصيل محفوظة")+' · '+escapeHtml(r.submitted_at||"") +'</p><button class="btn" onclick="showExamReport(\''+r.id+'\')">فتح التقرير والتفاصيل ←</button></div>').join(""):'<p class="small">لا توجد نتائج اختبارات مسجلة حتى الآن.</p>';
   box.innerHTML='<div class="note">اختر صفًا من المربعات بالأعلى لعرض التفاصيل وإضافة المواد.</div>';
  }catch(e){
   gradesBox.innerHTML=GRADES.map((g,i)=>'<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>اضغط لفتح الصف</p><b>فتح إدارة الصف ←</b></div>').join("");
   box.innerHTML='<div class="note" style="color:#b91c1c">تعذر تحميل إحصائيات الصفوف: '+escapeHtml(e.message)+' — المربعات ظاهرة ويمكنك فتح الصفوف بعد نجاح الاتصال.</div>';
  }
+}
+function showExamReport(id){
+ const r=(founderData?.results||[]).find(x=>x.id===id);
+ const host=document.getElementById("founderReportDetail");
+ if(!r||!host)return;
+ const items=Array.isArray(r.answer_details)?r.answer_details:[];
+ const grouped=items.reduce((a,x)=>{const k=x.section||"الإجابات";(a[k]||(a[k]=[])).push(x);return a;},{});
+ const body=items.length?Object.keys(grouped).map(section=>'<section class="founder-panel" style="margin:12px 0"><h4>'+escapeHtml(section)+'</h4>'+grouped[section].map((x,i)=>{
+  const essay=x.type==="essay";
+  const status=essay?"بانتظار مراجعة المعلم":(x.is_correct?"إجابة صحيحة":"إجابة غير صحيحة");
+  return '<div class="passage"><b>'+escapeHtml(x.question||("السؤال "+(i+1)))+'</b><p><strong>إجابة الطالب:</strong> '+escapeHtml(x.response||"لم يجب")+'</p>'+(essay?'<p class="small">هذه إجابة مقالية وتحتاج تقييمًا يدويًا.</p>':'<p><strong>الإجابة النموذجية:</strong> '+escapeHtml(x.correct_answer||"—")+'</p>')+'<p class="small">'+status+'</p></div>';
+ }).join("")+'</section>').join(""):'<div class="note">لا توجد تفاصيل إجابات محفوظة لهذا الاختبار. النتائج السابقة لا تحتوي إلا على الدرجة الإجمالية.</div>';
+ host.innerHTML='<section class="card" style="margin-top:18px;border:2px solid var(--p)"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>تقرير الطالب: '+escapeHtml(r.student_name||"طالب")+'</h3><button class="btn secondary" onclick="document.getElementById(\'founderReportDetail\').innerHTML=\'\'">إغلاق</button></div><p><strong>الصف:</strong> '+escapeHtml(r.grade||"—")+'</p><p><strong>رقم حساب الطالب:</strong> '+escapeHtml(r.student_id||"—")+'</p><p><strong>هاتف الطالب:</strong> '+escapeHtml(r.student_phone||"—")+'</p><p><strong>هاتف ولي الأمر:</strong> '+escapeHtml(r.guardian_phone||"—")+'</p><p><strong>الامتحان:</strong> '+escapeHtml(r.quiz_title||"—")+'</p><p><strong>النتيجة الموضوعية:</strong> '+r.score+' / '+r.total+' ('+r.percentage+'%)</p><p><strong>تاريخ التسليم:</strong> '+escapeHtml(r.submitted_at||"—")+'</p><p class="small">الإجابات المقالية لا تدخل في النتيجة الموضوعية الحالية، وتظل بحاجة إلى مراجعتك. كود الدخول لا يُعرض لأنه محفوظ بصيغة مشفّرة ولا يمكن استرجاعه.</p>'+body+'</section>';
+ host.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function openFounderGrade(i){
  const grade=GRADES[i],students=(founderData?.students||[]).filter(s=>s.grade===grade),materials=(founderData?.materials||[]).filter(m=>m.grade===grade).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
@@ -350,9 +364,25 @@ document.getElementById("qbox").innerHTML=h;document.getElementById("prev").styl
 function pick(i){ans[qi]=i;render()}
 function next(){if(ans[qi]===null||ans[qi]===""){alert("يرجى الإجابة عن السؤال قبل الانتقال.");return}if(qi<data[pi].qs.length-1){qi++;render()}else{if(ans.some(x=>x===null||x==="")){alert("يرجى الإجابة عن جميع الأسئلة.");return}result()}}
 function prev(){if(qi){qi--;render()}}
-function result(){let qs=data[pi].qs,score=0;qs.forEach((q,i)=>{let ok=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];if(ok)score++});let pct=Math.round(score/qs.length*100);document.getElementById("score").textContent=`${score}/${qs.length}`;document.getElementById("pct").textContent=pct+"%";document.getElementById("eval").textContent=pct>=90?"امتياز 🌟":pct>=80?"جيد جدًا 👏":pct>=70?"أداء جيد 💪":pct>=60?"مقبول 👍":"حاول مرة أخرى 💙";
-sbRpc("save_quiz_result",{p_code:currentStudent.code,p_title:data[pi].title,p_score:score,p_total:qs.length}).catch(()=>{});
-document.getElementById("review").innerHTML=qs.map((q,i)=>{let correct=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];let ua=q[0]=="text"?ans[i]:q[2][ans[i]];let ca=q[0]=="text"?q[3]:q[2][q[3]];return `<div class="item ${correct?"ok":""}"><b>${q[1]}</b><p><strong>إجابتك:</strong> ${ua} ${correct?"✅":"❌"}</p>${!correct?`<p><strong>الإجابة الصحيحة:</strong> ${ca}</p>`:""}<div class="small"><strong>التوضيح:</strong> ${q[4]}</div></div>`}).join("");show("results")}
+async function result(){
+ let qs=data[pi].qs,score=0,details=[];
+ qs.forEach((q,i)=>{
+  const ok=q[0]=="text"?String(ans[i]).trim().toLowerCase()==String(q[3]).trim().toLowerCase():Number(ans[i])===q[3];
+  if(ok)score++;
+  const response=q[0]=="text"?String(ans[i]??""):(q[2][ans[i]]??"");
+  const correctAnswer=q[0]=="text"?String(q[3]??""):(q[2][q[3]]??"");
+  details.push({section:data[pi].title,question:q[1],type:q[0]=="text"?"essay":"mcq",response,correct_answer:correctAnswer,is_correct:ok});
+ });
+ const pct=Math.round(score/qs.length*100);
+ document.getElementById("score").textContent=`${score}/${qs.length}`;
+ document.getElementById("pct").textContent=pct+"%";
+ document.getElementById("eval").textContent=pct>=90?"امتياز 🌟":pct>=80?"جيد جدًا 👏":pct>=70?"أداء جيد 💪":pct>=60?"مقبول 👍":"حاول مرة أخرى 💙";
+ try{
+  await sbRpc("save_comprehensive_submission",{p_code:currentStudent.code,p_title:data[pi].title,p_score:score,p_total:qs.length,p_details:details});
+ }catch(err){alert("تعذر حفظ التقرير في الوقت الحالي: "+err.message);return;}
+ document.getElementById("review").innerHTML=qs.map((q,i)=>{let correct=details[i].is_correct;let ua=details[i].response;let ca=details[i].correct_answer;return `<div class="item ${correct?"ok":""}"><b>${escapeHtml(q[1])}</b><p><strong>إجابتك:</strong> ${escapeHtml(ua)} ${correct?"✅":"❌"}</p>${!correct?`<p><strong>الإجابة الصحيحة:</strong> ${escapeHtml(ca)}</p>`:""}<div class="small"><strong>التوضيح:</strong> ${escapeHtml(q[4]||"")}</div></div>`}).join("");
+ show("results");
+}
 
 
 let comprehensiveQuestions = [
@@ -413,19 +443,42 @@ function renderComprehensiveExam(){
  return '<div style="margin:18px 0"><h3>'+n+'. '+item.q+'</h3><textarea class="answer" id="'+id+'" rows="'+(item.q.includes("سيرة غيرية")?9:3)+'" style="width:100%;resize:vertical" placeholder="اكتب إجابتك هنا..."></textarea>'+(item.hint?'<p class="small">'+item.hint+'</p>':'')+'</div>';
  }).join("")+'</section>').join("");
 }
-function submitComprehensive(){
- const host=document.getElementById("comprehensiveBody");let objective=0,correct=0,manual=0,answered=0,total=0,details=[];
+async function submitComprehensive(){
+ const host=document.getElementById("comprehensiveBody");
+ let objective=0,correct=0,manual=0,answered=0,total=0,details=[];
  comprehensiveQuestions.forEach(sec=>sec.items.forEach(item=>{
- if(item.type==="passage")return;total++;
- if(item.type==="mcq"){const el=host.querySelector('input[name="ce_'+total+'"]:checked');if(el){answered++;if(Number(el.value)===item.a)correct++;}else details.push("لم تتم الإجابة عن: "+item.q);objective++;}
- else {const el=document.getElementById("ce_"+total);if(el&&el.value.trim()){answered++;manual++;}else details.push("لم تتم الإجابة عن: "+item.q);}
+  if(item.type==="passage")return;
+  total++;
+  if(item.type==="mcq"){
+   const el=host.querySelector('input[name="ce_'+total+'"]:checked');
+   const response=el?item.o[Number(el.value)]:"";
+   const isCorrect=!!el&&Number(el.value)===item.a;
+   if(el){answered++;if(isCorrect)correct++;}
+   else details.push("لم تتم الإجابة عن: "+item.q);
+   objective++;
+   details.push({section:sec.section,question:item.q,type:"mcq",response,correct_answer:item.o[item.a],is_correct:isCorrect});
+  }else{
+   const el=document.getElementById("ce_"+total),response=el?el.value.trim():"";
+   if(response){answered++;manual++;}
+   else details.push("لم تتم الإجابة عن: "+item.q);
+   details.push({section:sec.section,question:item.q,type:"essay",response,correct_answer:"",is_correct:null});
+  }
  }));
  if(answered===0){alert("لم تُسجّل أي إجابة بعد.");return;}
+ const answerDetails=details.filter(x=>typeof x==="object");
  const pct=objective?Math.round(correct/objective*100):0;
- const msg="تم تسليم الامتحان.\nالإجابات الموضوعية الصحيحة: "+correct+" من "+objective+" ("+pct+"%).\nالإجابات المقالية المكتوبة: "+manual+"، وتحتاج إلى مراجعة المعلم.";
- alert(msg);
- if(currentStudent)sbRpc("save_quiz_result",{p_code:currentStudent.code,p_title:"الامتحان الشامل الأول – لغة عربية – أولى إعدادي 2027",p_score:correct,p_total:objective}).catch(()=>{});
- show("studentDashboard");
+ if(!currentStudent){alert("انتهت الجلسة. سجّل الدخول مرة أخرى قبل تسليم الامتحان.");return;}
+ const btn=document.querySelector('#comprehensiveExam button[onclick="submitComprehensive()"]');
+ if(btn){btn.disabled=true;btn.textContent="جارٍ حفظ التقرير...";}
+ try{
+  await sbRpc("save_comprehensive_submission",{p_code:currentStudent.code,p_title:"الامتحان الشامل الأول – لغة عربية – أولى إعدادي 2027",p_score:correct,p_total:objective||1,p_details:answerDetails});
+  alert("تم تسليم الامتحان وحفظ التقرير.\nالإجابات الموضوعية الصحيحة: "+correct+" من "+objective+" ("+pct+"%).\nالإجابات المقالية المكتوبة: "+manual+"، وتحتاج إلى مراجعتك.\nالنتيجة المعروضة مبدئية ولا تمثل الدرجة النهائية من 70.");
+  show("studentDashboard");
+ }catch(err){
+  alert("لم يتم حفظ الامتحان. حاول مرة أخرى. التفاصيل: "+err.message);
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent="تسليم الإجابات";}
+ }
 }
 
 function sendResult(name, passage, score, total, pct){
