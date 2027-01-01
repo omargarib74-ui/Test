@@ -38,12 +38,82 @@ main{max-width:900px;margin:28px auto;padding:0 14px}.screen{display:none}.activ
 .material-actions{display:flex;gap:6px;align-items:center}
 .material-actions button{border:0;border-radius:8px;padding:7px 10px;background:#eadbd3;color:var(--dark);cursor:pointer}
 .footer-copy{direction:rtl;text-align:center;background:var(--dark);color:#fff;padding:15px;margin-top:35px;font-size:14px}
-@media(max-width:700px){.founder-split{grid-template-columns:1fr}.founder-panel{padding:14px}}</style>
+@media(max-width:700px){.founder-split{grid-template-columns:1fr}.founder-panel{padding:14px}}
+/* JAHABIDH login visual refresh — login screen only */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Reem+Kufi:wght@500;600;700;800&display=swap');
+:root{--p:#8d5a5f;--s:#b9827e;--bg:#E8D9CE;--cream:#f7eee8;--dark:#382b2b;--gold:#e0a94a;--bd:#d8c2b5;--mut:#786b67;--ok:#557a62;--bad:#b94b4b}
+body:has(#codeLogin.active){background:var(--cream);min-height:100svh;overflow-x:hidden}
+body:has(#codeLogin.active)>header{display:none}
+body:has(#codeLogin.active)>main{max-width:none;margin:0;padding:0}
+.login-screen{position:relative;display:none!important;min-height:100svh;padding:0 18px 150px;overflow:hidden}
+.login-screen.active{display:block!important;animation:none}
+.login-art{height:clamp(260px,42vh,390px);margin:0 -18px;position:relative;background:var(--p);border-radius:0 0 48% 48% / 0 0 17% 17%;display:flex;justify-content:center;align-items:center;overflow:hidden}
+.login-art:before,.login-art:after{content:"";position:absolute;border:1px solid #f7eee833;border-radius:50%;width:270px;height:270px}
+.login-art:after{width:340px;height:340px}
+.login-arch{position:relative;width:min(66vw,290px);height:min(54vw,235px);max-height:235px;background:var(--cream);border-radius:48% 48% 12px 12px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px #382b2b33;z-index:1}
+.login-arch:after{content:"";position:absolute;inset:13px 13px 0;border:2px solid #e0a94a66;border-bottom:0;border-radius:48% 48% 0 0}
+.arch-letter{font-family:"Reem Kufi",sans-serif;font-size:clamp(105px,24vw,155px);line-height:1;color:var(--p);font-weight:800;z-index:2;text-shadow:2px 4px 0 #e0a94a33}
+.login-star{position:absolute;width:95px;height:95px;top:-22px;right:-28px;z-index:3;filter:drop-shadow(0 5px 8px #382b2b33);animation:starTurn 38s linear infinite}
+.float-letter{position:absolute;font:800 52px "Reem Kufi",sans-serif;color:var(--gold);z-index:4;text-shadow:0 4px 10px #382b2b44}
+.letter-q{right:-45px;top:45px;animation:floatA 5s ease-in-out infinite}
+.letter-a{left:-42px;bottom:18px;animation:floatB 6s ease-in-out infinite}
+.arch-lines{position:absolute;inset:auto 0 0;width:100%;height:100%;pointer-events:none}
+.login-dots{position:absolute;bottom:28px;display:flex;gap:12px}
+.login-dots i{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.8}
+.login-brand{text-align:center;margin:-2px 0 20px;position:relative;z-index:2}
+.login-brand h1{font:800 clamp(40px,10vw,58px)/1.25 "Reem Kufi",sans-serif;color:var(--dark);margin:0;letter-spacing:-1px}
+.login-brand p{margin:3px 0 0;color:var(--p);font-weight:700;font-size:14px}
+.login-card{position:relative;z-index:3;width:min(100%,470px);margin:0 auto;background:#fff;border:1px solid #e8d9ce;border-radius:30px 30px 30px 12px;padding:27px 23px 25px;box-shadow:0 18px 45px #382b2b18}
+.login-card-mark{position:absolute;top:-17px;left:25px;width:36px;height:36px;border-radius:12px 12px 12px 3px;background:var(--gold);color:var(--dark);display:grid;place-items:center;font-size:19px;box-shadow:0 5px 12px #382b2b22}
+.login-intro{text-align:center;color:var(--mut);font-size:15px;font-weight:600;margin:0 0 22px}
+.login-form label{display:block;font-weight:800;color:var(--dark);margin-bottom:9px}
+.login-form .answer{width:100%;min-height:55px;border:1.5px solid #e5d4ca;border-radius:15px;background:#fbf8f5;padding:13px 16px;color:var(--dark);font-size:16px;outline:0;transition:border-color .2s,box-shadow .2s}
+.login-form .answer:focus{border-color:var(--p);box-shadow:0 0 0 4px #8d5a5f18}
+.login-form .btn{min-height:56px;border-radius:16px 16px 16px 5px;background:var(--dark);box-shadow:0 8px 18px #382b2b2b;font-weight:800}
+.login-form .btn:hover{background:var(--p)}
+.login-form .note{background:var(--cream);border-right-color:var(--gold);color:var(--dark)}
+.login-waves{position:absolute;bottom:0;left:0;width:100%;height:115px;z-index:0}
+.login-waves svg{display:block;width:100%;height:100%}
+@keyframes starTurn{to{transform:rotate(360deg)}}
+@keyframes floatA{0%,100%{transform:translateY(0) rotate(8deg)}50%{transform:translateY(-12px) rotate(-5deg)}}
+@keyframes floatB{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(10px) rotate(4deg)}}
+@media(min-width:700px){.login-screen{padding-bottom:160px}.login-art{height:360px}.login-card{padding:32px 34px}.login-brand{margin-top:4px}}
+@media(prefers-reduced-motion:reduce){.login-screen.active{animation:none}.login-star,.float-letter{animation:none!important}*{scroll-behavior:auto!important;transition:none!important}}
+
+</style>
 </head>
 <body>
 <header><h1 style="font-size:clamp(34px,6vw,48px)">منصة الجهبذ</h1><p id="headerGrade">منصة أ/ عمر غريب التعليمية</p><span class="badge">أ/ عمر غريب</span></header>
 <main>
-<section id="codeLogin" class="card screen active"><div class="hero"><i class="fa-solid fa-graduation-cap"></i><h2>منصة أ/ عمر غريب التعليمية</h2><p>أدخل كود الطالب للانتقال إلى صفك.</p></div><div style="max-width:480px;margin:auto"><label for="studentCode" style="font-weight:700;display:block;margin-bottom:8px">كود الطالب</label><input id="studentCode" class="answer" placeholder="اكتب الكود الخاص بك" autocomplete="off"><p id="codeError" style="display:none;color:#b91c1c;font-weight:700"></p><div id="registrationFields" style="display:none;margin-top:16px"><div class="note">أول دخول فقط: سجّل بياناتك مرة واحدة لتفعيل حسابك.</div><label>اسم الطالب</label><input id="regName" class="answer" placeholder="الاسم رباعي" style="margin:6px 0 12px"><label>رقم هاتف الطالب</label><input id="regPhone" class="answer" inputmode="tel" placeholder="01xxxxxxxxx" style="margin:6px 0 12px"><label>رقم هاتف ولي الأمر</label><input id="guardianPhone" class="answer" inputmode="tel" placeholder="01xxxxxxxxx" style="margin:6px 0 12px"></div><button id="loginButton" class="btn" style="width:100%;margin-top:14px" onclick="loginStudent()">دخول إلى المنصة ←</button></div></section><section id="founderDashboard" class="card screen">
+<section id="codeLogin" class="screen active login-screen">
+<div class="login-art" aria-hidden="true">
+  <div class="login-arch">
+    <svg class="login-star" viewBox="0 0 120 120"><path d="M60 4 70 39 101 19 81 50 116 60 81 70 101 101 70 81 60 116 50 81 19 101 39 70 4 60 39 50 19 19 50 39Z" fill="#e0a94a"/></svg>
+    <span class="arch-letter">ض</span>
+    <span class="float-letter letter-q">ق</span><span class="float-letter letter-a">ع</span>
+    <svg class="arch-lines" viewBox="0 0 320 230" preserveAspectRatio="none"><path d="M24 210 Q160 80 296 210" fill="none" stroke="#e0a94a" stroke-width="2" opacity=".55"/><path d="M45 210 Q160 110 275 210" fill="none" stroke="#f7eee8" stroke-width="1.5" opacity=".55"/></svg>
+  </div>
+  <div class="login-dots"><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="login-brand"><h1>الجهبذ</h1><p>منصة أ/ عمر غريب التعليمية</p></div>
+<div class="login-card">
+  <div class="login-card-mark">✦</div>
+  <p class="login-intro">أدخل كود الطالب للانتقال إلى صفك.</p>
+  <div class="login-form">
+    <label for="studentCode">كود الطالب</label>
+    <input id="studentCode" class="answer" placeholder="اكتب الكود الخاص بك" autocomplete="off">
+    <p id="codeError" style="display:none;color:#b91c1c;font-weight:700"></p>
+    <div id="registrationFields" style="display:none;margin-top:16px">
+      <div class="note">أول دخول فقط: سجّل بياناتك مرة واحدة لتفعيل حسابك.</div>
+      <label>اسم الطالب</label><input id="regName" class="answer" placeholder="الاسم رباعي" style="margin:6px 0 12px">
+      <label>رقم هاتف الطالب</label><input id="regPhone" class="answer" inputmode="tel" placeholder="01xxxxxxxxx" style="margin:6px 0 12px">
+      <label>رقم هاتف ولي الأمر</label><input id="guardianPhone" class="answer" inputmode="tel" placeholder="01xxxxxxxxx" style="margin:6px 0 12px">
+    </div>
+    <button id="loginButton" class="btn" style="width:100%;margin-top:14px" onclick="loginStudent()">دخول إلى المنصة ←</button>
+  </div>
+</div>
+<div class="login-waves" aria-hidden="true"><svg viewBox="0 0 1440 150" preserveAspectRatio="none"><path d="M0 55 Q180 5 360 55 T720 55 T1080 55 T1440 55 V150 H0Z" fill="#b9827e" opacity=".5"/><path d="M0 82 Q180 32 360 82 T720 82 T1080 82 T1440 82 V150 H0Z" fill="#8d5a5f"/><path d="M0 112 Q180 62 360 112 T720 112 T1080 112 T1440 112 V150 H0Z" fill="#382b2b"/></svg></div>
+</section><section id="founderDashboard" class="card screen">
 <div class="hero"><i class="fa-solid fa-shield-halved"></i><h2>لوحة المؤسس</h2><p>إدارة الطلاب والمواد التعليمية والنتائج</p></div>
 <div id="founderStats" class="grid"></div>
 <h3>الفصول الدراسية</h3><p class="small">اضغط على الصف لعرض طلابه ومواده وإضافة مادة جديدة.</p>
