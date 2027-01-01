@@ -357,10 +357,13 @@ async function uploadExamAudio(){
  const btn=input.parentElement.querySelector('button[onclick="uploadExamAudio()"]');
  if(btn){btn.disabled=true;btn.textContent="جارٍ رفع الملف...";}
  try{
-  const response=await fetch(SUPABASE_URL+"/storage/v1/object/exam-audio/nas-al-estimaa.wav",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"audio/wav","x-upsert":"true"},body:file});
-  if(!response.ok){const detail=await response.text();throw new Error(detail||("HTTP "+response.status));}
-  alert("تم رفع ملف نص الاستماع بنجاح ونشره داخل الامتحان.");
- }catch(err){alert("تعذر رفع الملف: "+err.message);}
+  const target=SUPABASE_URL+"/storage/v1/object/exam-audio/nas-al-estimaa.wav";
+  const response=await fetch(target,{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"audio/wav","x-upsert":"true"},body:file,cache:"no-store"});
+  if(!response.ok){const detail=await response.text();throw new Error("فشل الرفع (HTTP "+response.status+"): "+detail);}
+  const verify=await fetch(SUPABASE_URL+"/storage/v1/object/public/exam-audio/nas-al-estimaa.wav?verify="+Date.now(),{method:"HEAD",cache:"no-store"});
+  if(!verify.ok)throw new Error("تم إرسال الملف لكن تعذر التحقق من نشره (HTTP "+verify.status+"). لم يتم تأكيد جاهزيته للطلاب.");
+  alert("تم رفع ملف نص الاستماع والتحقق من وجوده على الخادم بنجاح. أصبح جاهزًا للطلاب.");
+ }catch(err){alert("تعذر نشر ملف نص الاستماع: "+(err&&err.message?err.message:"خطأ غير معروف"));}
  finally{if(btn){btn.disabled=false;btn.textContent="رفع ونشر ملف الاستماع";}}
 }
 async function openExamEditor(kind){examEditorKind=kind===0?"listening":kind===1?"comprehensive":kind;const host=document.getElementById("examEditorHost");if(!host)return;host.innerHTML='<div class="note">جارٍ تحميل الاختبار...</div>';try{await getExamContentForFounder();renderExamEditor();}catch(e){host.innerHTML='<div class="note" style="color:#b91c1c">تعذر فتح المحرر: '+escapeHtml(e.message)+'</div>';}}
