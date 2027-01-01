@@ -278,8 +278,10 @@ async function loadFounderDashboard(){
  try{
   founderData=await sbRpc("founder_dashboard",{p_code:founderCode});
   const students=founderData.students||[],materials=founderData.materials||[],results=founderData.results||[];
-  stats.innerHTML='<div class="passage"><h3>إجمالي الأكواد</h3><strong>'+students.length+'</strong></div><div class="passage"><h3>طلاب سجلوا بياناتهم</h3><strong>'+students.filter(s=>s.registered_at).length+'</strong></div><div class="passage"><h3>المواد المنشورة</h3><strong>'+materials.filter(m=>m.is_published).length+'</strong></div><div class="passage"><h3>نتائج الاختبارات</h3><strong>'+results.length+'</strong></div>';
-  gradesBox.innerHTML=GRADES.map((g,i)=>{let ss=students.filter(s=>s.grade===g);let mm=materials.filter(m=>m.grade===g);return '<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>الأكواد: '+ss.length+' · الطلاب المسجلون: '+ss.filter(s=>s.registered_at).length+'</p><p>المواد: '+mm.length+'</p><b>فتح إدارة الصف ←</b></div>'}).join("");
+  const builtInMaterialCount=2;
+  const allMaterialCount=materials.length+builtInMaterialCount;
+  stats.innerHTML='<div class="passage"><h3>إجمالي الأكواد</h3><strong>'+students.length+'</strong></div><div class="passage"><h3>طلاب سجلوا بياناتهم</h3><strong>'+students.filter(s=>s.registered_at).length+'</strong></div><div class="passage"><h3>إجمالي الماتيريال</h3><strong>'+allMaterialCount+'</strong></div><div class="passage"><h3>نتائج الاختبارات</h3><strong>'+results.length+'</strong></div>';
+  gradesBox.innerHTML=GRADES.map((g,i)=>{let ss=students.filter(s=>s.grade===g);let mm=materials.filter(m=>m.grade===g);let builtInCount=g==="الصف الأول الإعدادي"?builtInMaterialCount:0;return '<div class="founder-grade" onclick="openFounderGrade('+i+')" style="cursor:pointer"><h3>'+g+'</h3><p>الأكواد: '+ss.length+' · الطلاب المسجلون: '+ss.filter(s=>s.registered_at).length+'</p><p>الماتيريال: '+(mm.length+builtInCount)+'</p><b>فتح إدارة الصف ←</b></div>'}).join("");
   document.getElementById("founderResults").innerHTML=results.length?results.slice(0,12).map(r=>'<div class="passage"><b>'+escapeHtml(r.student_name||"طالب")+'</b> – '+escapeHtml(r.grade||"")+'<p>'+escapeHtml(r.quiz_title)+' · '+r.score+'/'+r.total+' ('+r.percentage+'%)</p></div>').join(""):'<p class="small">لا توجد نتائج اختبارات مسجلة حتى الآن.</p>';
   box.innerHTML='<div class="note">اختر صفًا من المربعات بالأعلى لعرض التفاصيل وإضافة المواد.</div>';
  }catch(e){
@@ -298,7 +300,8 @@ function openFounderGrade(i){
  const preview=document.createElement("section");
  preview.className="founder-panel";
  preview.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;margin-top:20px;background:#fffaf4;border:2px solid var(--ok);width:100%;";
- preview.innerHTML='<h2 style="margin-top:0">الماتيريال المرفوع للطالب ('+studentMaterials.length+')</h2><p class="small">هنا تظهر المواد المنشورة فقط، وهي نفس المواد التي يستطيع الطالب فتحها.</p><div class="grid">'+studentMaterialHtml+'</div>'+builtInHtml;
+ const builtInStudentCount=grade==="الصف الأول الإعدادي"?2:0;
+ preview.innerHTML='<h2 style="margin-top:0">إجمالي المحتوى التعليمي المتاح للطالب ('+(studentMaterials.length+builtInStudentCount)+')</h2><p class="small">العداد يشمل الاختبارات المدمجة في المنصة والمواد المنشورة، ويتحدث تلقائيًا بعد إضافة أي مادة أو حذفها.</p><div class="grid">'+studentMaterialHtml+'</div>'+builtInHtml;
  document.getElementById("founderGradeDetails").querySelector(".card").appendChild(preview);
 }
 async function moveFounderMaterial(id,direction,i){
