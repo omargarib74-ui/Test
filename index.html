@@ -474,45 +474,69 @@ function startComprehensiveExam(){
  localStorage.setItem("jahabidh_exam_attempt_"+currentStudent.code,attempt);
  show("comprehensiveExam");
 }
+function examAudioErrorText(audio){
+ const e=audio&&audio.error,code=e?e.code:0;
+ if(code===1)return "تم إيقاف تحميل التسجيل.";
+ if(code===2)return "انقطع الاتصال أثناء تحميل التسجيل.";
+ if(code===3)return "ملف الصوت تالف أو تعذر فك ترميزه.";
+ if(code===4)return "ملف الصوت غير موجود على الخادم أو أن صيغة الملف غير مدعومة.";
+ return "تعذر تحميل التسجيل. تحقق من نشر الملف في لوحة المؤسس.";
+}
 function updateExamAudioUi(){
  const audio=document.getElementById("examListeningAudio");if(!audio)return;
- const keys=examAudioKeys();
- const count=Number(localStorage.getItem(keys.count)||0);
- const unlocked=localStorage.getItem(keys.unlocked)==="1";
- const btn=document.getElementById("examAudioToggle");
- const countLabel=document.getElementById("examAudioCount");
- const status=document.getElementById("examAudioStatus");
- const questions=document.getElementById("listeningQuestions");
+ const keys=examAudioKeys(),count=Number(localStorage.getItem(keys.count)||0),unlocked=localStorage.getItem(keys.unlocked)==="1";
+ const btn=document.getElementById("examAudioToggle"),countLabel=document.getElementById("examAudioCount"),status=document.getElementById("examAudioStatus"),questions=document.getElementById("listeningQuestions");
  if(countLabel)countLabel.textContent="مرات التشغيل المستخدمة: "+count+" من 2";
  if(btn){btn.disabled=count>=2&&audio.paused;btn.textContent=audio.paused?(count>=2?"انتهى عدد مرات الاستماع":"تشغيل التسجيل"):"إيقاف مؤقت";}
  if(questions)questions.style.display=unlocked?"block":"none";
- if(status)status.textContent=unlocked?"يمكنك الإجابة الآن، وقد تبقى لك فرصة استماع واحدة إذا لم تستخدمها.":"يجب الاستماع إلى التسجيل كاملًا مرة واحدة على الأقل لفتح الأسئلة. المسموح مرتان فقط.";
+ if(status&&!status.dataset.error)status.textContent=unlocked?"يمكنك الإجابة الآن.":"يجب الاستماع إلى التسجيل كاملًا مرة واحدة على الأقل لفتح الأسئلة. المسموح مرتان فقط.";
 }
-function toggleExamAudio(){
+function bindExamAudioEvents(){
+ const audio=document.getElementById("examListeningAudio");if(!audio)return;
+ audio.addEventListener("playing",()=>{
+  if(!examAudioPlayStarted){
+   const keys=examAudioKeys(),count=Number(localStorage.getItem(keys.count)||0);
+   if(count<2){localStorage.setItem(keys.count,String(count+1));examAudioPlayStarted=true;}
+  }
+  const status=document.getElementById("examAudioStatus");if(status){status.dataset.error="";status.textContent="التسجيل يعمل الآن. استمع حتى النهاية لفتح الأسئلة.";}
+  updateExamAudioUi();
+ });
+ audio.addEventListener("error",()=>{
+  const status=document.getElementById("examAudioStatus");if(status){status.dataset.error="1";status.textContent=examAudioErrorText(audio)+" لم تُخصم محاولة تشغيل.";}
+  examAudioStarting=false;updateExamAudioUi();
+ });
+ audio.addEventListener("ended",finishExamAudio);
+ audio.addEventListener("pause",updateExamAudioUi);
+}
+async function toggleExamAudio(){
  const audio=document.getElementById("examListeningAudio");if(!audio){alert("مشغل الصوت غير موجود.");return;}
- const keys=examAudioKeys();let count=Number(localStorage.getItem(keys.count)||0);
+ const keys=examAudioKeys(),count=Number(localStorage.getItem(keys.count)||0),status=document.getElementById("examAudioStatus");
  if(!audio.paused){audio.pause();updateExamAudioUi();return;}
  if(count>=2){updateExamAudioUi();return;}
- if(audio.ended)audio.currentTime=0;
  if(examAudioStarting)return;
- const isNewPlay=!examAudioPlayStarted;examAudioStarting=true;
- audio.play().then(()=>{
-   if(isNewPlay){count++;localStorage.setItem(keys.count,String(count));examAudioPlayStarted=true;}
-   updateExamAudioUi();
- }).catch(()=>{const status=document.getElementById("examAudioStatus");if(status)status.textContent="تعذر تشغيل الملف. تأكد من رفع ملف الاستماع من لوحة المؤسس ثم أعد تحميل الامتحان.";})
- .finally(()=>{examAudioStarting=false;});
- updateExamAudioUi();
+ if(audio.ended)audio.currentTime=0;
+ examAudioStarting=true;
+ if(status){status.dataset.error="";status.textContent="جارٍ التحقق من ملف التسجيل...";}
+ try{
+  const response=await fetch(audio.currentSrc||audio.src,{method:"HEAD",cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  if(status)status.textContent="تم العثور على التسجيل. جارٍ بدء التشغيل...";
+  await audio.play();
+ }catch(err){
+  if(status){status.dataset.error="1";status.textContent="لم يبدأ التسجيل، ولم تُخصم محاولة. "+(err&&err.message?err.message:examAudioErrorText(audio))+" — راجع رفع الملف من لوحة المؤسس.";}
+ }finally{examAudioStarting=false;updateExamAudioUi();}
 }
 function finishExamAudio(){
  const keys=examAudioKeys();localStorage.setItem(keys.unlocked,"1");
- examAudioPlayStarted=false;updateExamAudioUi();
- const status=document.getElementById("examAudioStatus");if(status)status.textContent="انتهى الاستماع بنجاح. الأسئلة أصبحت متاحة، ويمكنك تشغيل التسجيل مرة أخرى فقط.";
+ examAudioPlayStarted=false;
+ const status=document.getElementById("examAudioStatus");if(status){status.dataset.error="";status.textContent="انتهى الاستماع بنجاح. أصبحت الأسئلة متاحة.";}
+ updateExamAudioUi();
 }
 function renderComprehensiveExam(){
  const host=document.getElementById("comprehensiveBody"); if(!host)return;
  let n=0; host.innerHTML=comprehensiveQuestions.map(sec=>{
   const isListening=String(sec.section||"").includes("نص الاستماع");
-  const player=isListening?'<div class="passage" style="margin:14px 0;background:#f8fafc"><h3>استمع إلى النص قبل الإجابة</h3><audio id="examListeningAudio" preload="auto" src="'+SUPABASE_URL+'/storage/v1/object/public/exam-audio/nas-al-estimaa.wav" onended="finishExamAudio()" style="display:none"></audio><div class="center"><button id="examAudioToggle" class="btn" onclick="toggleExamAudio()">تشغيل التسجيل</button><p id="examAudioCount" class="small">مرات التشغيل المستخدمة: 0 من 2</p><p id="examAudioStatus" class="note">يجب الاستماع إلى التسجيل كاملًا مرة واحدة على الأقل لفتح الأسئلة. المسموح مرتان فقط.</p></div></div><div id="listeningQuestions" style="display:none">':'';
+  const player=isListening?'<div class="passage" style="margin:14px 0;background:#f8fafc"><h3>استمع إلى النص قبل الإجابة</h3><audio id="examListeningAudio" preload="metadata" src="'+SUPABASE_URL+'/storage/v1/object/public/exam-audio/nas-al-estimaa.wav" style="display:none"></audio><div class="center"><button id="examAudioToggle" class="btn" onclick="toggleExamAudio()">تشغيل التسجيل</button><p id="examAudioCount" class="small">مرات التشغيل المستخدمة: 0 من 2</p><p id="examAudioStatus" class="note">يجب الاستماع إلى التسجيل كاملًا مرة واحدة على الأقل لفتح الأسئلة. المسموح مرتان فقط.</p></div></div><div id="listeningQuestions" style="display:none">':'';
   const questions=sec.items.map(item=>{
    if(item.type==="passage")return '<div class="note" style="white-space:pre-line">'+item.text+'</div>';
    n++; const id="ce_"+n;
@@ -521,7 +545,7 @@ function renderComprehensiveExam(){
   }).join("");
   return '<section class="founder-panel" style="margin:18px 0"><h2>'+sec.section+'</h2>'+player+questions+(isListening?'</div>':'')+'</section>';
  }).join("");
- examAudioPlayStarted=false;examAudioStarting=false;updateExamAudioUi();
+ examAudioPlayStarted=false;examAudioStarting=false;bindExamAudioEvents();updateExamAudioUi();
 }
 async function submitComprehensive(){
  const host=document.getElementById("comprehensiveBody");
