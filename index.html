@@ -481,7 +481,7 @@ function updateExamAudioUi(){
  const status=document.getElementById("examAudioStatus");
  const questions=document.getElementById("listeningQuestions");
  if(countLabel)countLabel.textContent="مرات التشغيل المستخدمة: "+count+" من 2";
- if(btn){btn.disabled=count>=2&&!audio.ended;btn.textContent=audio.paused?(count>=2?"انتهى عدد مرات الاستماع":"تشغيل التسجيل"):"إيقاف مؤقت";}
+ if(btn){btn.disabled=count>=2&&audio.paused;btn.textContent=audio.paused?(count>=2?"انتهى عدد مرات الاستماع":"تشغيل التسجيل"):"إيقاف مؤقت";}
  if(questions)questions.style.display=unlocked?"block":"none";
  if(status)status.textContent=unlocked?"يمكنك الإجابة الآن، وقد تبقى لك فرصة استماع واحدة إذا لم تستخدمها.":"يجب الاستماع إلى التسجيل كاملًا مرة واحدة على الأقل لفتح الأسئلة. المسموح مرتان فقط.";
 }
